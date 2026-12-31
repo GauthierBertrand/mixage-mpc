@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon mix MPC</title>
+<meta name="claude:search" content="Aide-mémoire mobile de mixage pour débutant sur MPC. On suit les étapes en les cochant, on consulte les réglages de départ par son et des solutions aux problèmes courants.">
+<style>
+:root{--bg:#f4f1ff;--card:#fff;--ink:#17131f;--line:#ddd5f7;--a:#6d3cff;--b:#e0337a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0a16;--card:#1a1528;--ink:#f4f1ff;--line:#30264a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d0a16;--card:#1a1528;--ink:#f4f1ff;--line:#30264a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:14px 14px 96px}
+h1{margin:0 0 12px;padding:22px 18px;border-radius:22px;background:linear-gradient(130deg,#4b23c9,#b4237a);color:#fff;font-size:32px;font-weight:900;letter-spacing:-.02em}
+h1::after{content:"Niveau · Pan · Cut · EQ · Comp";display:block;font-size:13px;font-weight:600;letter-spacing:0;margin-top:4px}
+nav{position:fixed;left:8px;right:8px;bottom:0;margin:0 auto env(safe-area-inset-bottom,0);max-width:464px;display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0}
+nav button{flex:1;border:0;padding:10px 2px;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px}
+button[aria-pressed=true]{background:linear-gradient(130deg,#5b2fe0,#c22a75);color:#fff;border-color:transparent}
+.c{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--a);border-radius:16px;padding:14px;margin-bottom:10px}
+label{display:flex;gap:12px;align-items:flex-start}label:has(:checked){opacity:.55;border-left-color:var(--b)}
+input{width:24px;height:24px;flex:none;accent-color:var(--a)}small{display:block;opacity:.8;font-size:14px}
+progress{appearance:none;width:100%;height:10px;border:0;border-radius:9px;overflow:hidden;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:linear-gradient(90deg,#6d3cff,#e0337a)}progress::-moz-progress-bar{background:#8a35d0}
+h3{margin:0 0 4px;color:var(--a);font-size:13px}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h3{color:#c3adff}}:root[data-theme=dark] h3{color:#c3adff}
+</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#4b23c9"></head><body><main><h1>Mon mix MPC</h1><nav id="n"></nav><div id="o"></div></main>
+<script>
+const steps=[["Préparer","Hats fermés et ouverts dans le même mute group."],["Niveau (pads)","Baisse tout, monte le kick, ajoute un son à la fois."],["Pan (pads)","Kick, snare, 808 au centre. Hats 10R à 20R. Percus 20L à 35L."],["Cut","HP Filter sur ce qui n’a pas besoin de grave."],["EQ","Seulement si un son dérange. − tu baisses, + tu montes."],["Compression","Au besoin. Compare à volume égal."],["Submix (option)","Sortie des hats vers Sub 1."],["Pistes","Équilibre drum, 808, sample, voix."],["Sends","Reverb et delay en send / return. Pas sur kick ni 808."],["Master","Crête vers −6 dB. Retouches très légères."],["Vérifier","Mono, casque, bas volume, auto."]];
+const sons={"Kick":["−8 dB","C","25–30 Hz","+60 Hz poids, −300 Hz carton, +3 kHz clic","4:1, attaque 20–30 ms, relâche 60–100 ms, réduction 2–4 dB"],"Snare":["−10 dB","C","90–120 Hz","+200 Hz corps, −500 Hz boîte, +4 kHz claquant","4:1, attaque 10–20 ms, relâche 80–120 ms, réduction 3–5 dB"],"Hats":["−18 dB","10R à 20R","300–500 Hz","−7 kHz agressif, +10 kHz air","Souvent aucune"],"Percus":["−16 dB","20L à 35L","150 Hz","Au besoin","Souvent aucune"],"808":["−10 dB","C","20–30 Hz","−250 Hz boue, +800 Hz audibilité","3:1, attaque 30 ms, relâche 150 ms, réduction 2–3 dB"],"Sample":["−14 dB","C","100 Hz (coupe-haut facultatif : 12 kHz)","−300 Hz boue, −3 kHz place à la voix","Souvent aucune"],"Voix":["−10 dB","C","80–100 Hz","Au besoin","3:1, réduction 3–6 dB"]};
+const sos={"C’est boueux":"Coupe-bas sur les sons qui n’ont pas besoin de grave, puis baisse 200–400 Hz.","Le kick disparaît":"Baisse la 808 ou raccourcis-la.","Les aigus piquent":"Baisse les hats, puis autour de 7 kHz.","Pas de punch":"Moins de compression, attaque plus lente.","Width ne fait rien":"Ton sample est sûrement mono : essaie un chorus léger (Mix 20–30 %, Offset 120°).","Le LP coupe tout":"Vérifie l’unité : 12 kHz = 12 000 Hz, pas 12 Hz."};
+let done={},tab="Étapes",son="Kick";
+try{done=JSON.parse(localStorage.getItem("mix"))||{}}catch(e){}
+const $=i=>document.getElementById(i),save=()=>{try{localStorage.setItem("mix",JSON.stringify(done))}catch(e){}};
+const chips=(a,cur,k)=>a.map(x=>`<button data-${k}="${x}" aria-pressed="${x===cur}">${x}</button>`).join("");
+function draw(){$("n").innerHTML=chips(["Étapes","Par son","Plugins","SOS"],tab,"t");let h="";
+if(tab==="Étapes"){const n=steps.filter((s,i)=>done[i]).length;h=`<progress max="${steps.length}" value="${n}"></progress><p>${n} étape(s) sur ${steps.length}</p>`+steps.map((s,i)=>`<label class="c"><input type="checkbox" data-i="${i}" ${done[i]?"checked":""}><span><b>${i+1}. ${s[0]}</b><small>${s[1]}</small></span></label>`).join("")+'<button data-r="1">Nouveau beat (tout décocher)</button>'}
+else if(tab==="Par son"){h=`<div class="chips">${chips(Object.keys(sons),son,"s")}</div>`+["Crête de départ (fader)","Pan (mixeur)","Coupe-bas · HP Filter (Cutoff, résonance au minimum)","EQ si problème · PEQ 4-Band (gain 2 à 4 dB, Q vers 1)","Compression · Compressor VCA (Threshold pour obtenir la réduction)"].map((t,i)=>`<div class="c"><h3>${t}</h3>${sons[son][i]}</div>`).join("")+(son==="808"?'<div class="c"><h3>808 comme ligne de basse</h3>• Accorde-la dans la tonalité du sample.<br>• Pour jouer des notes : 16 Levels (Tune) ou programme Keygroup.<br>• Pad en Mono : une note coupe la précédente.<br>• Raccourcis le Decay ou la note si elle écrase le kick.<br>• Inaudible au téléphone ? Une légère saturation aide.<br>• Une 808 en basse suffit souvent : évite d’en superposer une autre.</div>':"")}
+else if(tab==="Plugins"){h=[["HP Filter (coupe-bas)","Cutoff : selon le son (voir Par son). Résonance : minimum.<br>LIVEWIRED : LWFV, LFO à zéro."],["LP Filter (coupe-haut, option)","Cutoff : 12 000 Hz. Résonance : minimum."],["PEQ 4-Band (EQ)","Frequency : la zone à traiter. Gain : − pour baisser, + pour monter, 2 à 4 dB. Q : vers 1.<br>LIVEWIRED : LWQ."],["Compressor VCA","Threshold : descends jusqu’à la réduction voulue. Ratio, Attack, Release : voir Par son. Gain de sortie : même volume qu’avant.<br>LIVEWIRED : LW160."],["Chorus (sample mono)","Rate 0,5 Hz · Depth 1–2 ms · Chorus 10–15 ms · Feedback 0 % · Mix 20–30 % · LFO Sine · Offset 120°"],["AIR Stereo Width (sample stéréo)","Width : 10 à 30 % au-dessus du neutre. Vérifie en mono."],["AIR Reverb (Return 1)","Mix 100 % · durée 0,8 à 1,2 s · puis HP Filter à 200 Hz."],["AIR Delay (Return 2)","Mix 100 % · synchro 1/8 · Feedback 20 à 30 %."]].map(([q,a])=>`<div class="c"><h3>${q}</h3>${a}</div>`).join("")+"<p><small>Valeurs de départ. Les noms des réglages peuvent varier selon ta version.</small></p>"}
+else h=Object.entries(sos).map(([q,a])=>`<div class="c"><h3>${q}</h3>${a}</div>`).join("");
+$("o").innerHTML=h}
+document.addEventListener("click",e=>{const d=e.target.dataset;if(d.t)tab=d.t;else if(d.s)son=d.s;else if(d.r){done={};save()}else return;draw()});
+document.addEventListener("change",e=>{done[e.target.dataset.i]=e.target.checked;save();draw()});
+draw();
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
